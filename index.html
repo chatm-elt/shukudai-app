@@ -307,6 +307,40 @@
       border-radius: 8px;
     }
     .hidden { display: none !important; }
+    .audio-recorder-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .rec-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rec-btn {
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      color: #fff;
+      background: #dc3545;
+    }
+    .rec-btn.recording {
+      background: #333;
+    }
+    .rec-timer {
+      font-weight: bold;
+      font-size: 14px;
+      color: #dc3545;
+    }
+    .audio-preview {
+      width: 100%;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -524,6 +558,9 @@
     let currentSubCategory = '日別';
     let selectedDrillPages = {};
     let notifyTimer = null;
+
+    let recordedAudioMap = {}; // { inputId: { blob, mimeType, ext, url } }
+    let activeRecorders = {};  // { inputId: { recorder, stream, timer, sec } }
 
     async function callApi(action, data = {}) {
       const res = await fetch(GAS_API_URL, {
@@ -901,7 +938,16 @@
         } else if (f.type === '画像') {
           inputEl = `<input type="file" id="${inputId}" accept="image/*" multiple>`;
         } else if (f.type === '音声') {
-          inputEl = `<input type="file" id="${inputId}" accept="audio/*" multiple>`;
+          inputEl = `
+            <div class="audio-recorder-box" id="rec_box_${inputId}">
+              <div class="rec-controls">
+                <button type="button" id="rec_btn_${inputId}" class="rec-btn" onclick="toggleRecording('${inputId}')">🎤 ろくおん かいし</button>
+                <span id="rec_timer_${inputId}" class="rec-timer"></span>
+                <button type="button" id="rec_clear_${inputId}" class="btn-sm btn-secondary hidden" onclick="clearRecording('${inputId}')">とりなおす</button>
+              </div>
+              <audio id="rec_audio_${inputId}" class="audio-preview hidden" controls></audio>
+            </div>
+          `;
         }
         return `<label for="${inputId}">${escapeHtml(f.name)}</label>${inputEl}`;
       }).join('');
@@ -974,6 +1020,123 @@
       })));
     }
 
+    // ==================== 音声録音処理 ====================
+    function getSupportedAudioMime() {
+      const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+      for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return '';
+    }
+
+    async function toggleRecording(inputId) {
+      if (activeRecorders[inputId]) {
+        stopRecording(inputId);
+      } else {
+        await startRecording(inputId);
+      }
+    }
+
+    async function startRecording(inputId) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('このブラウザでは ろくおん に たいおう していません。');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = getSupportedAudioMime();
+        const options = mimeType ? { mimeType } : undefined;
+        const recorder = new MediaRecorder(stream, options);
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const actualMime = recorder.mimeType || mimeType || 'audio/webm';
+          const ext = actualMime.includes('mp4') ? 'm4a' : (actualMime.includes('ogg') ? 'ogg' : 'webm');
+          const blob = new Blob(chunks, { type: actualMime });
+          if (recordedAudioMap[inputId] && recordedAudioMap[inputId].url) {
+            URL.revokeObjectURL(recordedAudioMap[inputId].url);
+          }
+          const url = URL.createObjectURL(blob);
+          recordedAudioMap[inputId] = { blob, mimeType: actualMime, ext, url };
+
+          const audioEl = document.getElementById('rec_audio_' + inputId);
+          const clearBtn = document.getElementById('rec_clear_' + inputId);
+          if (audioEl) {
+            audioEl.src = url;
+            audioEl.classList.remove('hidden');
+          }
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        };
+
+        recorder.start();
+        let sec = 0;
+        const timerEl = document.getElementById('rec_timer_' + inputId);
+        const btnEl = document.getElementById('rec_btn_' + inputId);
+        if (btnEl) {
+          btnEl.textContent = '⏹ ろくおん ていし';
+          btnEl.classList.add('recording');
+        }
+        if (timerEl) timerEl.textContent = '● 00:00';
+
+        const timer = setInterval(() => {
+          sec++;
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          if (timerEl) timerEl.textContent = `● ${m}:${s}`;
+        }, 1000);
+
+        activeRecorders[inputId] = { recorder, stream, timer };
+      } catch (err) {
+        alert('マイクの きょか が ひつようです：' + err.message);
+      }
+    }
+
+    function stopRecording(inputId) {
+      const rec = activeRecorders[inputId];
+      if (!rec) return;
+      clearInterval(rec.timer);
+      if (rec.recorder.state !== 'inactive') rec.recorder.stop();
+      delete activeRecorders[inputId];
+
+      const btnEl = document.getElementById('rec_btn_' + inputId);
+      const timerEl = document.getElementById('rec_timer_' + inputId);
+      if (btnEl) {
+        btnEl.textContent = '🎤 ろくおん かいし';
+        btnEl.classList.remove('recording');
+      }
+      if (timerEl) timerEl.textContent = 'ろくおん かんりょう';
+    }
+
+    function clearRecording(inputId) {
+      if (recordedAudioMap[inputId] && recordedAudioMap[inputId].url) {
+        URL.revokeObjectURL(recordedAudioMap[inputId].url);
+      }
+      delete recordedAudioMap[inputId];
+      const audioEl = document.getElementById('rec_audio_' + inputId);
+      const clearBtn = document.getElementById('rec_clear_' + inputId);
+      const timerEl = document.getElementById('rec_timer_' + inputId);
+      if (audioEl) {
+        audioEl.src = '';
+        audioEl.classList.add('hidden');
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (timerEl) timerEl.textContent = '';
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
     async function handleCustomSubmit(taskId) {
       const task = appState.activeTasks.find(t => t.id === taskId);
       if (!task) return;
@@ -990,12 +1153,33 @@
         let hasAnyInput = false;
         for (let i = 0; i < fields.length; i++) {
           const f = fields[i];
-          const el = document.getElementById(`field_${taskId}_${i}`);
-          if (f.type === '画像' || f.type === '音声') {
+          const inputId = `field_${taskId}_${i}`;
+          if (f.type === '画像') {
+            const el = document.getElementById(inputId);
             const files = await readFilesAsBase64(el.files);
             if (files.length > 0) hasAnyInput = true;
             items.push({ name: f.name, type: f.type, files });
+          } else if (f.type === '音声') {
+            if (activeRecorders[inputId]) {
+              btn.disabled = false;
+              statusEl.className = 'status-box error';
+              statusEl.textContent = 'ろくおん を ていし してから ていしゅつ してね。';
+              return;
+            }
+            const recData = recordedAudioMap[inputId];
+            if (recData) {
+              hasAnyInput = true;
+              const base64 = await blobToBase64(recData.blob);
+              items.push({
+                name: f.name,
+                type: f.type,
+                files: [{ name: `recording.${recData.ext}`, mimeType: recData.mimeType, base64 }]
+              });
+            } else {
+              items.push({ name: f.name, type: f.type, files: [] });
+            }
           } else {
+            const el = document.getElementById(inputId);
             const val = el.value.trim();
             if (val) hasAnyInput = true;
             items.push({ name: f.name, type: f.type, text: val });
@@ -1014,9 +1198,14 @@
         if (res.status === 'success') {
           statusEl.className = 'status-box success';
           statusEl.textContent = 'ていしゅつ できたよ！おつかれさま！';
-          fields.forEach((_, i) => {
-            const el = document.getElementById(`field_${taskId}_${i}`);
-            if (el) el.value = '';
+          fields.forEach((f, i) => {
+            const inputId = `field_${taskId}_${i}`;
+            if (f.type === '音声') {
+              clearRecording(inputId);
+            } else {
+              const el = document.getElementById(inputId);
+              if (el) el.value = '';
+            }
           });
         } else {
           statusEl.className = 'status-box error';
