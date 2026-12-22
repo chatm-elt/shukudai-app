@@ -44,7 +44,7 @@
       background: #f1f5f9;
       border-radius: 8px;
     }
-    .user-actions { display: flex; gap: 6px; }
+    .user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -60,6 +60,35 @@
     .badge.warn { background: #e67e22; }
     .badge.gray { background: #888; }
     .badge.purple { background: #6f42c1; }
+    .holiday-banner {
+      background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+      border: 1px solid #ffb74d;
+      color: #e65100;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    /* アプリ内通知トースト */
+    .notify-area {
+      margin-bottom: 12px;
+    }
+    .notify-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #e8f5e9;
+      border: 1px solid #66bb6a;
+      color: #1b5e20;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
     .tabs {
       display: flex;
       gap: 6px;
@@ -243,7 +272,6 @@
       padding: 7px;
       font-size: 14px;
     }
-    /* ドリル用ページグリッド */
     .page-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
@@ -340,20 +368,25 @@
       <div class="user-bar">
         <div id="userInfo"></div>
         <div class="user-actions">
+          <button type="button" id="notifyPermBtn" class="btn-sm btn-warn hidden" onclick="requestBrowserNotification()">🔔 通知ON</button>
           <button type="button" class="btn-sm btn-secondary" onclick="openSelfChangePassword()">PWへんこう</button>
           <button type="button" class="btn-sm btn-danger" onclick="handleLogout()">ログアウト</button>
         </div>
       </div>
 
+      <!-- アプリ内通知エリア（保護者用） -->
+      <div id="notifyArea" class="notify-area"></div>
+
       <!-- ナビゲーションタブ -->
       <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="switchTab('submit', this)">ていしゅつ</button>
-        <button type="button" class="tab-btn" onclick="switchTab('history', this)">りれき</button>
+        <button type="button" id="submitTabBtn" class="tab-btn active" onclick="switchTab('submit', this)">ていしゅつ</button>
+        <button type="button" id="historyTabBtn" class="tab-btn" onclick="switchTab('history', this)">りれき</button>
         <button type="button" id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)">かんり</button>
       </div>
 
       <!-- ==================== 提出タブ ==================== -->
       <div id="tab-submit" class="tab-content active">
+        <div id="holidayBanner" class="holiday-banner hidden"></div>
         <div class="sub-tabs">
           <button type="button" id="subTabDaily" class="sub-tab-btn active" onclick="switchSubCategory('日別')">まいにち（日別）</button>
           <button type="button" id="subTabPeriod" class="sub-tab-btn" onclick="switchSubCategory('期間内')">きかんない（期間内）</button>
@@ -372,14 +405,32 @@
 
       <!-- ==================== 管理タブ（保護者のみ） ==================== -->
       <div id="tab-admin" class="tab-content">
-        <!-- 1. 宿題マスタ管理 -->
+        <!-- 1. 長期休み期間の設定 -->
         <div class="section">
-          <div class="section-title">1. 宿題の設定（日別・期間内・ドリル）</div>
+          <div class="section-title">1. 長期休み期間の設定</div>
+          <div class="hint" style="margin-bottom:8px;">※ここに登録した期間中は、通常期間の宿題が自動で非表示になり、その長期休みに紐づく宿題だけが表示されます。</div>
+          <div id="adminHolidayList"></div>
+          <div class="admin-form-row" style="margin-top:12px;">
+            <input type="text" id="holName" placeholder="期間名（例：2026冬休み）">
+            <input type="date" id="holStart">
+            <input type="date" id="holEnd">
+            <button type="button" class="btn-sm" onclick="addHoliday()">期間を追加</button>
+          </div>
+        </div>
+
+        <!-- 2. 宿題マスタ管理 -->
+        <div class="section">
+          <div class="section-title">2. 宿題の設定（通常期間・長期休み別）</div>
           <div id="adminTaskList"></div>
 
           <div style="margin-top:16px; padding-top:12px; border-top:2px solid #dce3eb;">
             <strong id="taskFormTitle" style="color:#1a73e8;">＋ 新しい宿題を追加</strong>
             <input type="hidden" id="editTaskId">
+
+            <label for="taskHolidaySelect">対象期間（通常期間 または 長期休み）</label>
+            <select id="taskHolidaySelect" onchange="toggleNormalDateArea()">
+              <option value="">通常期間（長期休み以外）</option>
+            </select>
 
             <label for="taskName">宿題名（カテゴリ名）</label>
             <input type="text" id="taskName" placeholder="例：本読み、計算カード、ウィンタースキル">
@@ -389,7 +440,7 @@
                 <label for="taskCategory">実施区分</label>
                 <select id="taskCategory">
                   <option value="日別">日別（まいにち）</option>
-                  <option value="期間内">期間内（休み中など）</option>
+                  <option value="期間内">期間内（期間を通じて実施）</option>
                 </select>
               </div>
               <div>
@@ -401,7 +452,8 @@
               </div>
             </div>
 
-            <div class="admin-form-row">
+            <!-- 通常期間のみ表示する日付設定 -->
+            <div id="normalDateArea" class="admin-form-row">
               <div>
                 <label for="taskStartDate">開始日（必須）</label>
                 <input type="date" id="taskStartDate">
@@ -440,9 +492,9 @@
           </div>
         </div>
 
-        <!-- 2. アカウント管理 -->
+        <!-- 3. アカウント管理 -->
         <div class="section">
-          <div class="section-title">2. アカウント管理</div>
+          <div class="section-title">3. アカウント管理</div>
           <div id="adminAccountList"></div>
           <div class="admin-form-row" style="margin-top:12px;">
             <input type="email" id="accEmail" placeholder="メールアドレス（ID）">
@@ -463,13 +515,15 @@
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyWZYFhdWMrX74xfhPun9BiDOyQ0YSAnsd6PIckYT2K40-3Jp_qbOLVb273IGxMswdyJg/exec';
     const STORAGE_KEY = 'shukudai_app_auth_v1';
+    const NOTIFY_TS_KEY = 'shukudai_last_notify_ms_v1';
 
     let currentAuth = null;
     let appState = null;
     let adminData = null;
     let isForcedPwChange = false;
     let currentSubCategory = '日別';
-    let selectedDrillPages = {}; // { taskId: pageNumber }
+    let selectedDrillPages = {};
+    let notifyTimer = null;
 
     async function callApi(action, data = {}) {
       const res = await fetch(GAS_API_URL, {
@@ -498,6 +552,7 @@
     };
 
     function showLoginScreen(errorMsg) {
+      stopNotificationPolling();
       document.getElementById('loadingScreen').classList.add('hidden');
       document.getElementById('appMain').classList.add('hidden');
       document.getElementById('changePwScreen').classList.add('hidden');
@@ -640,10 +695,12 @@
     }
 
     function handleLogout() {
+      stopNotificationPolling();
       localStorage.removeItem(STORAGE_KEY);
       currentAuth = null;
       appState = null;
       document.getElementById('loginPassword').value = '';
+      document.getElementById('notifyArea').innerHTML = '';
       showLoginScreen();
     }
 
@@ -659,17 +716,116 @@
 
       if (data.user.role === '保護者') {
         document.getElementById('adminTabBtn').classList.remove('hidden');
+        updateNotifyButton();
+        startNotificationPolling(data.serverTimeMs);
       } else {
         document.getElementById('adminTabBtn').classList.add('hidden');
+        document.getElementById('notifyPermBtn').classList.add('hidden');
+        stopNotificationPolling();
       }
 
       renderSubmitTasks();
     }
 
+    // ==================== 保護者向け通知機能 ====================
+    function updateNotifyButton() {
+      const btn = document.getElementById('notifyPermBtn');
+      if (!('Notification' in window)) {
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.classList.add('hidden');
+      } else {
+        btn.classList.remove('hidden');
+      }
+    }
+
+    async function requestBrowserNotification() {
+      if (!('Notification' in window)) {
+        alert('このブラウザは通知機能に対応していません。');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifyButton();
+      if (perm === 'granted') {
+        new Notification('しゅくだい ていしゅつ', {
+          body: '通知がONになりました。子どもが提出するとお知らせします。',
+          icon: 'icon.svg'
+        });
+      } else {
+        alert('通知がブロックされています。ブラウザの設定から許可してください。');
+      }
+    }
+
+    function startNotificationPolling(serverTimeMs) {
+      stopNotificationPolling();
+      if (!localStorage.getItem(NOTIFY_TS_KEY)) {
+        localStorage.setItem(NOTIFY_TS_KEY, String(serverTimeMs || Date.now()));
+      }
+      // 初回チェック（アプリを閉じていた間の提出を確認）
+      pollNewSubmissions();
+      // 30秒ごとに定期チェック
+      notifyTimer = setInterval(pollNewSubmissions, 30000);
+    }
+
+    function stopNotificationPolling() {
+      if (notifyTimer) {
+        clearInterval(notifyTimer);
+        notifyTimer = null;
+      }
+    }
+
+    async function pollNewSubmissions() {
+      if (!currentAuth || !appState || appState.user.role !== '保護者') return;
+      const sinceMs = Number(localStorage.getItem(NOTIFY_TS_KEY) || Date.now());
+      try {
+        const res = await callApi('checkNewSubmissions', { sinceMs });
+        if (res.status === 'success') {
+          if (res.latestMs) {
+            localStorage.setItem(NOTIFY_TS_KEY, String(res.latestMs));
+          }
+          if (res.newItems && res.newItems.length > 0) {
+            res.newItems.forEach(item => showSubmissionNotification(item));
+          }
+        }
+      } catch (e) {
+        // ポーリング失敗時は静かにスキップ
+      }
+    }
+
+    function showSubmissionNotification(item) {
+      const msg = `${item.name}が宿題を提出しました`;
+      const detail = `${item.taskName}${item.pageNumber ? ' P' + item.pageNumber : ''}（${item.timestamp}）`;
+
+      // 1. アプリ内通知バナー
+      const area = document.getElementById('notifyArea');
+      const div = document.createElement('div');
+      div.className = 'notify-banner';
+      div.innerHTML = `
+        <div>
+          🔔 ${escapeHtml(msg)}
+          <div class="hint" style="color:#2e7d32;">${escapeHtml(detail)}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm btn-success" onclick="switchTab('history', document.getElementById('historyTabBtn')); this.closest('.notify-banner').remove();">みる</button>
+          <button type="button" class="btn-sm btn-secondary" onclick="this.closest('.notify-banner').remove();">×</button>
+        </div>
+      `;
+      area.prepend(div);
+
+      // 2. ブラウザ通知（許可済みの場合）
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(msg, { body: detail, icon: 'icon.svg' });
+        } catch (e) {}
+      }
+    }
+
     function switchTab(tabName, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.getElementById('tab-' + tabName).classList.add('active');
 
       if (tabName === 'submit') refreshActiveTasks();
@@ -697,6 +853,15 @@
 
     // ==================== 提出画面の描画 ====================
     function renderSubmitTasks() {
+      const banner = document.getElementById('holidayBanner');
+      if (appState && appState.currentHoliday) {
+        const h = appState.currentHoliday;
+        banner.textContent = `🌟 ${h.name}（${h.startDate} ～ ${h.endDate}）の しゅくだい`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
       const container = document.getElementById('submitTasksContainer');
       const tasks = (appState && appState.activeTasks ? appState.activeTasks : [])
         .filter(t => t.category === currentSubCategory);
@@ -707,7 +872,12 @@
       }
 
       container.innerHTML = tasks.map(task => {
-        const periodText = task.endDate ? `${task.startDate} ～ ${task.endDate}` : `${task.startDate} ～`;
+        let periodText = '';
+        if (appState.currentHoliday) {
+          periodText = appState.currentHoliday.name;
+        } else {
+          periodText = task.endDate ? `${task.startDate} ～ ${task.endDate}` : `${task.startDate} ～`;
+        }
         if (task.inputType === 'ドリル') {
           return renderDrillCard(task, periodText);
         } else {
@@ -963,10 +1133,36 @@
 
     function renderAdminData(data) {
       adminData = data;
+      const holidayMap = {};
+      (data.holidays || []).forEach(h => { holidayMap[h.id] = h; });
 
-      // 宿題マスタ一覧
+      // 1. 長期休み期間一覧
+      document.getElementById('adminHolidayList').innerHTML = (data.holidays && data.holidays.length) ? data.holidays.map(h => `
+        <div class="admin-list-item">
+          <div>
+            <strong>${escapeHtml(h.name)}</strong>
+            <div class="hint">${escapeHtml(h.startDate)} ～ ${escapeHtml(h.endDate)}</div>
+          </div>
+          <button type="button" class="btn-sm btn-danger" onclick="delHoliday('${h.id}')">削除</button>
+        </div>
+      `).join('') : '<div class="hint">登録されている長期休み期間はありません。</div>';
+
+      // 対象期間セレクトボックスを更新
+      const sel = document.getElementById('taskHolidaySelect');
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">通常期間（長期休み以外）</option>' +
+        (data.holidays || []).map(h => `<option value="${h.id}">長期休み：${escapeHtml(h.name)}（${h.startDate}～${h.endDate}）</option>`).join('');
+      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+
+      // 2. 宿題マスタ一覧
       document.getElementById('adminTaskList').innerHTML = data.tasks.length ? data.tasks.map(t => {
-        const period = t.endDate ? `${t.startDate} ～ ${t.endDate}` : `${t.startDate} ～（終了日なし）`;
+        const hol = t.holidayId ? holidayMap[t.holidayId] : null;
+        const scopeBadge = hol
+          ? `<span class="badge warn">${escapeHtml(hol.name)}</span>`
+          : `<span class="badge">通常期間</span>`;
+        const period = hol
+          ? `${hol.startDate} ～ ${hol.endDate}`
+          : (t.endDate ? `${t.startDate} ～ ${t.endDate}` : `${t.startDate} ～（終了日なし）`);
         const detail = t.inputType === 'ドリル'
           ? `P${t.config.startPage || 1} ～ P${t.config.endPage || 10}`
           : ((t.config.fields || []).map(f => `${f.name}[${f.type}]`).join(' / ') || '項目なし');
@@ -974,6 +1170,7 @@
           <div class="admin-list-item">
             <div>
               <strong>${escapeHtml(t.name)}</strong>
+              ${scopeBadge}
               <span class="badge ${t.category === '日別' ? 'child' : 'warn'}">${escapeHtml(t.category)}</span>
               <span class="badge ${t.inputType === 'ドリル' ? 'purple' : ''}">${escapeHtml(t.inputType)}</span>
               <span class="badge ${t.enabled ? 'child' : 'gray'}">${t.enabled ? '有効' : '無効'}</span>
@@ -989,7 +1186,7 @@
         `;
       }).join('') : '<div class="hint">登録されている宿題はありません。下のフォームから追加してください。</div>';
 
-      // アカウント一覧
+      // 3. アカウント一覧
       document.getElementById('adminAccountList').innerHTML = data.accounts.map(a => `
         <div class="admin-list-item">
           <div>
@@ -1003,6 +1200,30 @@
           </div>
         </div>
       `).join('');
+    }
+
+    async function addHoliday() {
+      const name = document.getElementById('holName').value.trim();
+      const startDate = document.getElementById('holStart').value;
+      const endDate = document.getElementById('holEnd').value;
+      if (!name || !startDate || !endDate) return alert('期間名・開始日・終了日をすべて入力してください。');
+      if (endDate < startDate) return alert('終了日は開始日以降にしてください。');
+      const data = await callApi('saveHolidayPeriod', { name, startDate, endDate });
+      document.getElementById('holName').value = '';
+      document.getElementById('holStart').value = '';
+      document.getElementById('holEnd').value = '';
+      renderAdminData(data);
+    }
+
+    async function delHoliday(id) {
+      if (!confirm('この長期休み期間と、紐づく宿題を削除しますか？')) return;
+      const data = await callApi('deleteHolidayPeriod', { id });
+      renderAdminData(data);
+    }
+
+    function toggleNormalDateArea() {
+      const isHoliday = !!document.getElementById('taskHolidaySelect').value;
+      document.getElementById('normalDateArea').classList.toggle('hidden', isHoliday);
     }
 
     function toggleTaskConfigArea() {
@@ -1033,6 +1254,7 @@
     function resetTaskForm() {
       document.getElementById('editTaskId').value = '';
       document.getElementById('taskFormTitle').textContent = '＋ 新しい宿題を追加';
+      document.getElementById('taskHolidaySelect').value = '';
       document.getElementById('taskName').value = '';
       document.getElementById('taskCategory').value = '日別';
       document.getElementById('taskInputType').value = 'カスタム';
@@ -1043,6 +1265,7 @@
       document.getElementById('customFieldsList').innerHTML = '';
       addFieldRow('写真', '画像');
       document.getElementById('cancelEditTaskBtn').classList.add('hidden');
+      toggleNormalDateArea();
       toggleTaskConfigArea();
     }
 
@@ -1051,11 +1274,13 @@
       if (!t) return;
       document.getElementById('editTaskId').value = t.id;
       document.getElementById('taskFormTitle').textContent = `✎ 「${t.name}」を編集`;
+      document.getElementById('taskHolidaySelect').value = t.holidayId || '';
       document.getElementById('taskName').value = t.name;
       document.getElementById('taskCategory').value = t.category;
       document.getElementById('taskInputType').value = t.inputType;
       document.getElementById('taskStartDate').value = t.startDate || '';
       document.getElementById('taskEndDate').value = t.endDate || '';
+      toggleNormalDateArea();
       toggleTaskConfigArea();
 
       if (t.inputType === 'ドリル') {
@@ -1076,15 +1301,18 @@
 
     async function handleSaveTask() {
       const id = document.getElementById('editTaskId').value || undefined;
+      const holidayId = document.getElementById('taskHolidaySelect').value;
       const name = document.getElementById('taskName').value.trim();
       const category = document.getElementById('taskCategory').value;
       const inputType = document.getElementById('taskInputType').value;
-      const startDate = document.getElementById('taskStartDate').value;
-      const endDate = document.getElementById('taskEndDate').value;
+      const startDate = holidayId ? '' : document.getElementById('taskStartDate').value;
+      const endDate = holidayId ? '' : document.getElementById('taskEndDate').value;
 
       if (!name) return alert('宿題名を入力してください。');
-      if (!startDate) return alert('開始日を入力してください。');
-      if (endDate && endDate < startDate) return alert('終了日は開始日以降にしてください。');
+      if (!holidayId) {
+        if (!startDate) return alert('開始日を入力してください。');
+        if (endDate && endDate < startDate) return alert('終了日は開始日以降にしてください。');
+      }
 
       let config = {};
       if (inputType === 'ドリル') {
@@ -1112,7 +1340,7 @@
       const btn = document.getElementById('saveTaskBtn');
       btn.disabled = true;
       try {
-        const data = await callApi('saveTask', { id, name, category, inputType, startDate, endDate, config });
+        const data = await callApi('saveTask', { id, holidayId, name, category, inputType, startDate, endDate, config });
         btn.disabled = false;
         renderAdminData(data);
         resetTaskForm();
