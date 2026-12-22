@@ -1155,7 +1155,7 @@
       if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
 
       // 2. 宿題マスタ一覧
-      document.getElementById('adminTaskList').innerHTML = data.tasks.length ? data.tasks.map(t => {
+      document.getElementById('adminTaskList').innerHTML = data.tasks.length ? data.tasks.map((t, idx) => {
         const hol = t.holidayId ? holidayMap[t.holidayId] : null;
         const scopeBadge = hol
           ? `<span class="badge warn">${escapeHtml(hol.name)}</span>`
@@ -1177,7 +1177,9 @@
               <div class="hint">期間：${escapeHtml(period)}</div>
               <div class="hint">内容：${escapeHtml(detail)}</div>
             </div>
-            <div style="display:flex; gap:4px;">
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm btn-secondary" onclick="handleMoveTask('${t.id}', 'up')" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>↑</button>
+              <button type="button" class="btn-sm btn-secondary" onclick="handleMoveTask('${t.id}', 'down')" ${idx === data.tasks.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>↓</button>
               <button type="button" class="btn-sm" onclick="editTask('${t.id}')">編集</button>
               <button type="button" class="btn-sm btn-secondary" onclick="handleToggleTask('${t.id}')">切替</button>
               <button type="button" class="btn-sm btn-danger" onclick="handleDeleteTask('${t.id}')">削除</button>
@@ -1349,6 +1351,11 @@
         btn.disabled = false;
         alert('保存エラー：' + err.message);
       }
+    }
+
+    async function handleMoveTask(id, direction) {
+      const data = await callApi('moveTaskOrder', { id, direction });
+      renderAdminData(data);
     }
 
     async function handleToggleTask(id) {
