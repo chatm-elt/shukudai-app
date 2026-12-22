@@ -1282,6 +1282,34 @@
       ).join(' / ');
     }
 
+    function formatAudioPlayers(urlStr) {
+      if (!urlStr) return '';
+      return urlStr.split('\n').filter(Boolean).map((u, i) => `
+        <div style="margin-top:6px;">
+          <button type="button" class="btn-sm btn-success" onclick="playDriveAudio(this, '${escapeHtml(u)}')">▶ おんせい${i + 1} を さいせい</button>
+          <a href="${escapeHtml(u)}" target="_blank" style="margin-left:8px; font-size:12px;">ドライブでひらく</a>
+          <div class="audio-slot"></div>
+        </div>
+      `).join('');
+    }
+
+    async function playDriveAudio(btn, url) {
+      const slot = btn.parentElement.querySelector('.audio-slot');
+      btn.disabled = true;
+      btn.textContent = 'よみこみちゅう...';
+      try {
+        const res = await callApi('getFileBase64', { url });
+        if (res.status !== 'success') throw new Error(res.message || '取得失敗');
+        const audioSrc = `data:${res.mimeType};base64,${res.base64}`;
+        slot.innerHTML = `<audio controls autoplay src="${audioSrc}" style="width:100%; margin-top:6px;"></audio>`;
+        btn.style.display = 'none';
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '▶ さいせい（さいしこう）';
+        alert('音声の読み込みに失敗しました：' + err.message);
+      }
+    }
+
     function renderHistory(records) {
       document.getElementById('historyLoading').classList.add('hidden');
       if (!records.length) {
@@ -1292,7 +1320,14 @@
         const pageBadge = item.pageNumber ? `<span class="badge purple">P${escapeHtml(item.pageNumber)}</span>` : '';
         const catBadge = `<span class="badge ${item.category === '日別' ? 'child' : 'warn'}">${escapeHtml(item.category)}</span>`;
         const rows = (item.items || []).map(sub => {
-          const val = (sub.type === '画像' || sub.type === '音声') ? formatLinks(sub.value) : escapeHtml(sub.value);
+          let val = '';
+          if (sub.type === '音声') {
+            val = formatAudioPlayers(sub.value);
+          } else if (sub.type === '画像') {
+            val = formatLinks(sub.value);
+          } else {
+            val = escapeHtml(sub.value);
+          }
           return val ? `<div class="card-row"><strong>${escapeHtml(sub.name)}：</strong>${val}</div>` : '';
         }).join('');
         return `
