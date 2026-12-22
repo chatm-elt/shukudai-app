@@ -6,7 +6,7 @@
   <title>しゅくだい ていしゅつ</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a73e8">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon.svg">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -18,7 +18,7 @@
       font-size: 16px;
     }
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       background: #fff;
       padding: 20px;
@@ -49,14 +49,17 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
       color: #fff;
       background: #1a73e8;
-      margin-left: 6px;
+      margin-left: 4px;
+      vertical-align: middle;
     }
     .badge.child { background: #28a745; }
     .badge.warn { background: #e67e22; }
+    .badge.gray { background: #888; }
+    .badge.purple { background: #6f42c1; }
     .tabs {
       display: flex;
       gap: 6px;
@@ -76,18 +79,29 @@
       cursor: pointer;
     }
     .tab-btn.active { background: #1a73e8; color: #fff; }
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .sub-tab-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      border-color: #28a745;
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .holiday-banner {
-      background: #fff3cd;
-      border: 1px solid #ffe69c;
-      color: #856404;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-weight: bold;
-      text-align: center;
-    }
     .section {
       border: 1px solid #e0e6ed;
       border-radius: 10px;
@@ -102,6 +116,11 @@
       color: #2c3e50;
       border-left: 4px solid #1a73e8;
       padding-left: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     label {
       display: block;
@@ -110,12 +129,13 @@
       margin-bottom: 4px;
       font-size: 14px;
     }
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
       width: 100%;
       padding: 10px;
       font-size: 15px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
+      background: #fff;
     }
     textarea { min-height: 70px; resize: vertical; }
     input[type="file"] { width: 100%; padding: 8px 0; font-size: 14px; }
@@ -127,11 +147,11 @@
       font-size: 14px;
     }
     .checkbox-row input { width: auto; }
-    .hint { font-size: 12px; color: #666; margin-top: 2px; }
+    .hint { font-size: 12px; color: #666; margin-top: 3px; }
     .submit-btn {
       width: 100%;
-      padding: 15px;
-      font-size: 19px;
+      padding: 13px;
+      font-size: 17px;
       font-weight: bold;
       background-color: #28a745;
       color: #fff;
@@ -154,12 +174,14 @@
     .btn-danger { background: #dc3545; }
     .btn-secondary { background: #6c757d; }
     .btn-warn { background: #e67e22; }
+    .btn-success { background: #28a745; }
     .status-box {
-      margin-top: 14px;
-      padding: 12px;
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       text-align: center;
       font-weight: bold;
+      font-size: 14px;
       display: none;
     }
     .status-box.loading { display: block; background: #fff3cd; color: #856404; }
@@ -176,6 +198,9 @@
     .card-header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-weight: bold;
       border-bottom: 1px solid #eee;
       padding-bottom: 6px;
@@ -189,7 +214,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px;
+      padding: 10px 8px;
       border-bottom: 1px solid #e5e9f0;
       font-size: 14px;
     }
@@ -197,9 +222,62 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 8px;
+      align-items: center;
     }
     .admin-form-row > * { flex: 1; min-width: 120px; }
+    .field-builder-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #dce3eb;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .field-builder-row input, .field-builder-row select {
+      flex: 1;
+      min-width: 110px;
+      padding: 7px;
+      font-size: 14px;
+    }
+    /* ドリル用ページグリッド */
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .page-btn {
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+      text-align: center;
+    }
+    .page-btn.done {
+      background: #e8f5e9;
+      border-color: #28a745;
+      color: #1b5e20;
+    }
+    .page-btn.selected {
+      background: #1a73e8;
+      border-color: #1558b0;
+      color: #fff;
+    }
+    .drill-upload-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -276,66 +354,14 @@
 
       <!-- ==================== 提出タブ ==================== -->
       <div id="tab-submit" class="tab-content active">
-        <div id="holidayBanner" class="holiday-banner hidden"></div>
-
-        <!-- 通常宿題フォーム -->
-        <div id="normalForm">
-          <div class="section">
-            <div class="section-title">計画帳（けいかくちょう）</div>
-            <label for="keikakucho">写真（1まい）</label>
-            <input type="file" id="keikakucho" accept="image/*">
-          </div>
-
-          <div class="section">
-            <div class="section-title">本読み（ほんよみ）</div>
-            <label for="honyomiTitle">タイトル</label>
-            <input type="text" id="honyomiTitle" placeholder="例：ごんぎつね">
-            <label for="honyomiAudio">録音（ろくおん）</label>
-            <input type="file" id="honyomiAudio" accept="audio/*">
-          </div>
-
-          <div class="section">
-            <div class="section-title">計算カード（けいさんカード）</div>
-            <label for="keisanType">種類（しゅるい）</label>
-            <select id="keisanType">
-              <option value="">-- えらんでください --</option>
-              <option value="足し算">足し算（たしざん）</option>
-              <option value="引き算">引き算（ひきざん）</option>
-              <option value="掛け算">掛け算（かけざん）</option>
-              <option value="割り算">割り算（わりざん）</option>
-            </select>
-            <label for="keisanNote">種類の備考（どの段をやったか など）</label>
-            <input type="text" id="keisanNote" placeholder="例：7のだん">
-            <label for="keisanAudio">録音（ろくおん）</label>
-            <input type="file" id="keisanAudio" accept="audio/*">
-          </div>
-
-          <div class="section">
-            <div class="section-title">書き取り（かきとり）</div>
-            <label for="kakitori">写真（複数まいOK）</label>
-            <input type="file" id="kakitori" accept="image/*" multiple>
-          </div>
-
-          <div class="section">
-            <div class="section-title">その他宿題（そのた）</div>
-            <label for="other">写真（最大5まい）</label>
-            <input type="file" id="other" accept="image/*" multiple>
-            <div class="hint">※5まいまで選べます</div>
-          </div>
-
-          <button type="button" id="submitNormalBtn" class="submit-btn" onclick="handleNormalSubmit()">ていしゅつ する</button>
+        <div class="sub-tabs">
+          <button type="button" id="subTabDaily" class="sub-tab-btn active" onclick="switchSubCategory('日別')">まいにち（日別）</button>
+          <button type="button" id="subTabPeriod" class="sub-tab-btn" onclick="switchSubCategory('期間内')">きかんない（期間内）</button>
         </div>
-
-        <!-- 長期休み宿題フォーム -->
-        <div id="holidayForm" class="hidden">
-          <div id="holidayTasksContainer"></div>
-          <button type="button" id="submitHolidayBtn" class="submit-btn" onclick="handleHolidaySubmit()">長期休みの宿題を ていしゅつ する</button>
-        </div>
-
-        <div id="submitStatus" class="status-box"></div>
+        <div id="submitTasksContainer"></div>
       </div>
 
-      <!-- ==================== 閲覧（履歴）タブ ==================== -->
+      <!-- ==================== 履歴タブ ==================== -->
       <div id="tab-history" class="tab-content">
         <div style="text-align:right; margin-bottom:10px;">
           <button type="button" class="btn-sm" onclick="loadHistory()">さいしんに こうしん</button>
@@ -346,13 +372,79 @@
 
       <!-- ==================== 管理タブ（保護者のみ） ==================== -->
       <div id="tab-admin" class="tab-content">
-        <div id="adminStatus" class="status-box"></div>
-
-        <!-- アカウント管理 -->
+        <!-- 1. 宿題マスタ管理 -->
         <div class="section">
-          <div class="section-title">1. アカウント管理</div>
+          <div class="section-title">1. 宿題の設定（日別・期間内・ドリル）</div>
+          <div id="adminTaskList"></div>
+
+          <div style="margin-top:16px; padding-top:12px; border-top:2px solid #dce3eb;">
+            <strong id="taskFormTitle" style="color:#1a73e8;">＋ 新しい宿題を追加</strong>
+            <input type="hidden" id="editTaskId">
+
+            <label for="taskName">宿題名（カテゴリ名）</label>
+            <input type="text" id="taskName" placeholder="例：本読み、計算カード、ウィンタースキル">
+
+            <div class="admin-form-row">
+              <div>
+                <label for="taskCategory">実施区分</label>
+                <select id="taskCategory">
+                  <option value="日別">日別（まいにち）</option>
+                  <option value="期間内">期間内（休み中など）</option>
+                </select>
+              </div>
+              <div>
+                <label for="taskInputType">入力形式</label>
+                <select id="taskInputType" onchange="toggleTaskConfigArea()">
+                  <option value="カスタム">カスタム（項目を自由に組み合わせ）</option>
+                  <option value="ドリル">ドリル（ページ毎に画像提出）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-form-row">
+              <div>
+                <label for="taskStartDate">開始日（必須）</label>
+                <input type="date" id="taskStartDate">
+              </div>
+              <div>
+                <label for="taskEndDate">終了日（任意・空欄でずっと表示）</label>
+                <input type="date" id="taskEndDate">
+              </div>
+            </div>
+
+            <!-- カスタム項目ビルダー -->
+            <div id="customConfigArea" style="margin-top:12px;">
+              <label>登録する項目（例：タイトル[テキスト]＋録音[音声]）</label>
+              <div id="customFieldsList"></div>
+              <button type="button" class="btn-sm btn-secondary" onclick="addFieldRow()">＋ 項目を追加</button>
+            </div>
+
+            <!-- ドリル設定 -->
+            <div id="drillConfigArea" class="hidden" style="margin-top:12px;">
+              <div class="admin-form-row">
+                <div>
+                  <label for="drillStartPage">開始ページ</label>
+                  <input type="number" id="drillStartPage" min="1" value="1">
+                </div>
+                <div>
+                  <label for="drillEndPage">終了ページ</label>
+                  <input type="number" id="drillEndPage" min="1" value="10">
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:14px;">
+              <button type="button" id="saveTaskBtn" class="submit-btn primary" style="margin-top:0;" onclick="handleSaveTask()">この宿題を保存</button>
+              <button type="button" id="cancelEditTaskBtn" class="submit-btn hidden" style="margin-top:0; background:#6c757d; width:auto; padding:0 18px;" onclick="resetTaskForm()">キャンセル</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. アカウント管理 -->
+        <div class="section">
+          <div class="section-title">2. アカウント管理</div>
           <div id="adminAccountList"></div>
-          <div class="admin-form-row">
+          <div class="admin-form-row" style="margin-top:12px;">
             <input type="email" id="accEmail" placeholder="メールアドレス（ID）">
             <input type="text" id="accName" placeholder="表示名（例：広）">
             <select id="accRole">
@@ -364,53 +456,21 @@
           </div>
           <div class="hint">※新規登録・PWリセット時は、次回ログイン時にパスワード変更画面が表示されます。</div>
         </div>
-
-        <!-- 長期休み期間設定 -->
-        <div class="section">
-          <div class="section-title">2. 長期休みの期間設定（複数登録可）</div>
-          <div class="hint" style="margin-bottom:8px;">※この期間中は自動で「長期休み提出モード」になります</div>
-          <div id="adminHolidayList"></div>
-          <div class="admin-form-row">
-            <input type="text" id="holName" placeholder="期間名（例：冬休み2026）">
-            <input type="date" id="holStart">
-            <input type="date" id="holEnd">
-            <button type="button" class="btn-sm" onclick="addHoliday()">期間を追加</button>
-          </div>
-        </div>
-
-        <!-- 長期休み宿題設定（期間別） -->
-        <div class="section">
-          <div class="section-title">3. 長期休み中の宿題設定（期間ごと）</div>
-          <label for="taskHolidaySelect">設定する期間を選択</label>
-          <select id="taskHolidaySelect" onchange="renderAdminTasks()" style="margin-bottom:10px;"></select>
-          <div id="adminTaskArea">
-            <div id="adminTaskList"></div>
-            <div class="admin-form-row">
-              <input type="text" id="taskName" placeholder="宿題名（例：書き初め、日記）">
-              <select id="taskType">
-                <option value="テキスト">テキスト</option>
-                <option value="画像">画像</option>
-                <option value="音声">音声</option>
-              </select>
-              <button type="button" class="btn-sm" onclick="addTask()">宿題を追加</button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // ★ここにステップ2でコピーしたGASのウェブアプリURL（末尾 /exec）を貼り付けてください
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyWZYFhdWMrX74xfhPun9BiDOyQ0YSAnsd6PIckYT2K40-3Jp_qbOLVb273IGxMswdyJg/exec';
-
     const STORAGE_KEY = 'shukudai_app_auth_v1';
+
     let currentAuth = null;
     let appState = null;
     let adminData = null;
     let isForcedPwChange = false;
+    let currentSubCategory = '日別';
+    let selectedDrillPages = {}; // { taskId: pageNumber }
 
-    // GAS API 呼び出し用ヘルパー（CORS回避のため text/plain で送信）
     async function callApi(action, data = {}) {
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
@@ -421,7 +481,6 @@
       return await res.json();
     }
 
-    // 初期化
     window.onload = function() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -443,7 +502,6 @@
       document.getElementById('appMain').classList.add('hidden');
       document.getElementById('changePwScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
-
       const statusEl = document.getElementById('loginStatus');
       if (errorMsg) {
         statusEl.className = 'status-box error';
@@ -459,17 +517,14 @@
       const password = document.getElementById('loginPassword').value;
       const remember = document.getElementById('rememberLogin').checked;
       const statusEl = document.getElementById('loginStatus');
-
       if (!email || !password) {
         statusEl.className = 'status-box error';
         statusEl.textContent = 'メールアドレスと パスワードを いれてね。';
         return;
       }
-
       document.getElementById('loginBtn').disabled = true;
       statusEl.className = 'status-box loading';
       statusEl.textContent = 'ログインちゅう...';
-
       attemptLogin(email, password, remember);
     }
 
@@ -478,25 +533,21 @@
         const res = await callApi('loginAndInit', { email, password });
         document.getElementById('loginBtn').disabled = false;
         document.getElementById('loadingScreen').classList.add('hidden');
-
         if (res.status === 'error') {
           localStorage.removeItem(STORAGE_KEY);
           showLoginScreen(res.message);
           return;
         }
-
         currentAuth = { email, password };
         if (remember) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(currentAuth));
         } else {
           localStorage.removeItem(STORAGE_KEY);
         }
-
         if (res.status === 'must_change_password') {
           openForcedChangePassword(res.user);
           return;
         }
-
         initApp(res);
       } catch (err) {
         document.getElementById('loginBtn').disabled = false;
@@ -509,7 +560,6 @@
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appMain').classList.add('hidden');
       document.getElementById('changePwScreen').classList.remove('hidden');
-
       document.getElementById('changePwUsername').value = user.email;
       document.getElementById('changePwTitle').textContent = 'あたらしい パスワードを きめてね';
       document.getElementById('changePwHint').textContent = `${user.name} さん：さいしょのログイン（またはリセットご）のため、じぶんのパスワードに かえてね。`;
@@ -524,7 +574,6 @@
       isForcedPwChange = false;
       document.getElementById('appMain').classList.add('hidden');
       document.getElementById('changePwScreen').classList.remove('hidden');
-
       document.getElementById('changePwUsername').value = currentAuth.email;
       document.getElementById('changePwTitle').textContent = 'パスワードの へんこう';
       document.getElementById('changePwHint').textContent = 'いまのパスワードと あたらしいパスワードを いれてね。';
@@ -614,18 +663,7 @@
         document.getElementById('adminTabBtn').classList.add('hidden');
       }
 
-      if (data.activeHoliday) {
-        const banner = document.getElementById('holidayBanner');
-        banner.textContent = `【長期休みモード】${data.activeHoliday.name}（${data.activeHoliday.startDate} ～ ${data.activeHoliday.endDate}）`;
-        banner.classList.remove('hidden');
-        document.getElementById('normalForm').classList.add('hidden');
-        document.getElementById('holidayForm').classList.remove('hidden');
-        renderHolidayForm(data.holidayTasks);
-      } else {
-        document.getElementById('holidayBanner').classList.add('hidden');
-        document.getElementById('normalForm').classList.remove('hidden');
-        document.getElementById('holidayForm').classList.add('hidden');
-      }
+      renderSubmitTasks();
     }
 
     function switchTab(tabName, btn) {
@@ -634,32 +672,122 @@
       btn.classList.add('active');
       document.getElementById('tab-' + tabName).classList.add('active');
 
+      if (tabName === 'submit') refreshActiveTasks();
       if (tabName === 'history') loadHistory();
       if (tabName === 'admin') loadAdminData();
     }
 
-    function renderHolidayForm(tasks) {
-      const container = document.getElementById('holidayTasksContainer');
-      if (!tasks || tasks.length === 0) {
-        container.innerHTML = '<div class="section">この期間に設定されている有効な宿題はまだありません。</div>';
+    async function refreshActiveTasks() {
+      if (!currentAuth) return;
+      try {
+        const res = await callApi('loginAndInit', { email: currentAuth.email, password: currentAuth.password });
+        if (res.status === 'success') {
+          appState = res;
+          renderSubmitTasks();
+        }
+      } catch (e) {}
+    }
+
+    function switchSubCategory(cat) {
+      currentSubCategory = cat;
+      document.getElementById('subTabDaily').classList.toggle('active', cat === '日別');
+      document.getElementById('subTabPeriod').classList.toggle('active', cat === '期間内');
+      renderSubmitTasks();
+    }
+
+    // ==================== 提出画面の描画 ====================
+    function renderSubmitTasks() {
+      const container = document.getElementById('submitTasksContainer');
+      const tasks = (appState && appState.activeTasks ? appState.activeTasks : [])
+        .filter(t => t.category === currentSubCategory);
+
+      if (tasks.length === 0) {
+        container.innerHTML = `<div class="section" style="text-align:center; color:#666;">いま 表示されている「${escapeHtml(currentSubCategory)}」の宿題はありません。</div>`;
         return;
       }
-      container.innerHTML = tasks.map((t, idx) => {
-        let inputHtml = '';
-        if (t.type === 'テキスト') {
-          inputHtml = `<textarea id="htask_${idx}" placeholder="ないようを かいてね"></textarea>`;
-        } else if (t.type === '画像') {
-          inputHtml = `<input type="file" id="htask_${idx}" accept="image/*" multiple>`;
-        } else if (t.type === '音声') {
-          inputHtml = `<input type="file" id="htask_${idx}" accept="audio/*" multiple>`;
+
+      container.innerHTML = tasks.map(task => {
+        const periodText = task.endDate ? `${task.startDate} ～ ${task.endDate}` : `${task.startDate} ～`;
+        if (task.inputType === 'ドリル') {
+          return renderDrillCard(task, periodText);
+        } else {
+          return renderCustomCard(task, periodText);
         }
-        return `
-          <div class="section">
-            <div class="section-title">${escapeHtml(t.name)}（${escapeHtml(t.type)}）</div>
-            ${inputHtml}
-          </div>
-        `;
       }).join('');
+    }
+
+    function renderCustomCard(task, periodText) {
+      const fields = (task.config && Array.isArray(task.config.fields)) ? task.config.fields : [];
+      const fieldsHtml = fields.map((f, idx) => {
+        const inputId = `field_${task.id}_${idx}`;
+        let inputEl = '';
+        if (f.type === 'テキスト') {
+          inputEl = `<input type="text" id="${inputId}" placeholder="${escapeHtml(f.name)}を にゅうりょく">`;
+        } else if (f.type === '複数行テキスト') {
+          inputEl = `<textarea id="${inputId}" placeholder="${escapeHtml(f.name)}を かいてね"></textarea>`;
+        } else if (f.type === '選択肢') {
+          const opts = (f.options || []).map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+          inputEl = `<select id="${inputId}"><option value="">-- えらんでください --</option>${opts}</select>`;
+        } else if (f.type === '画像') {
+          inputEl = `<input type="file" id="${inputId}" accept="image/*" multiple>`;
+        } else if (f.type === '音声') {
+          inputEl = `<input type="file" id="${inputId}" accept="audio/*" multiple>`;
+        }
+        return `<label for="${inputId}">${escapeHtml(f.name)}</label>${inputEl}`;
+      }).join('');
+
+      return `
+        <div class="section" id="card_${task.id}">
+          <div class="section-title">
+            <span>${escapeHtml(task.name)}</span>
+            <span class="hint" style="font-weight:normal;">${escapeHtml(periodText)}</span>
+          </div>
+          ${fieldsHtml || '<div class="hint">入力項目が設定されていません</div>'}
+          <button type="button" id="btn_${task.id}" class="submit-btn" onclick="handleCustomSubmit('${task.id}')">「${escapeHtml(task.name)}」を ていしゅつ する</button>
+          <div id="status_${task.id}" class="status-box"></div>
+        </div>
+      `;
+    }
+
+    function renderDrillCard(task, periodText) {
+      const startP = Number(task.config && task.config.startPage) || 1;
+      const endP = Number(task.config && task.config.endPage) || 10;
+      const donePages = (appState.drillProgress && appState.drillProgress[task.id]) ? appState.drillProgress[task.id] : [];
+      const selectedP = selectedDrillPages[task.id] || null;
+
+      let gridHtml = '';
+      for (let p = startP; p <= endP; p++) {
+        const isDone = donePages.includes(p);
+        const isSel = selectedP === p;
+        const cls = `page-btn ${isDone ? 'done' : ''} ${isSel ? 'selected' : ''}`;
+        gridHtml += `<button type="button" class="${cls}" onclick="selectDrillPage('${task.id}', ${p})">P${p}${isDone ? ' ✓' : ''}</button>`;
+      }
+
+      const uploadBoxHtml = selectedP ? `
+        <div class="drill-upload-box">
+          <strong>P${selectedP} の しゃしん を えらんでね</strong>
+          <input type="file" id="drill_file_${task.id}" accept="image/*" multiple>
+          <button type="button" id="btn_${task.id}" class="submit-btn" onclick="handleDrillSubmit('${task.id}', ${selectedP})">P${selectedP} を ていしゅつ する</button>
+        </div>
+      ` : `<div class="hint" style="margin-top:8px;">▲ ていしゅつ する ページ番号を タップしてね</div>`;
+
+      return `
+        <div class="section" id="card_${task.id}">
+          <div class="section-title">
+            <span>${escapeHtml(task.name)} <span class="badge purple">ドリル</span></span>
+            <span class="hint" style="font-weight:normal;">${donePages.length} / ${endP - startP + 1} ページ完了</span>
+          </div>
+          <div class="hint">${escapeHtml(periodText)}</div>
+          <div class="page-grid">${gridHtml}</div>
+          ${uploadBoxHtml}
+          <div id="status_${task.id}" class="status-box"></div>
+        </div>
+      `;
+    }
+
+    function selectDrillPage(taskId, pageNum) {
+      selectedDrillPages[taskId] = pageNum;
+      renderSubmitTasks();
     }
 
     function readFilesAsBase64(fileList) {
@@ -676,54 +804,12 @@
       })));
     }
 
-    async function handleNormalSubmit() {
-      const statusEl = document.getElementById('submitStatus');
-      const btn = document.getElementById('submitNormalBtn');
-
-      const otherFiles = document.getElementById('other').files;
-      if (otherFiles.length > 5) {
-        statusEl.className = 'status-box error';
-        statusEl.textContent = '「その他宿題」の写真は 5まいまで にしてください。';
-        return;
-      }
-
-      btn.disabled = true;
-      statusEl.className = 'status-box loading';
-      statusEl.textContent = 'そうしんちゅう... そのまま まってね';
-
-      try {
-        const payload = {
-          keikakucho: await readFilesAsBase64(document.getElementById('keikakucho').files),
-          honyomiTitle: document.getElementById('honyomiTitle').value.trim(),
-          honyomiAudio: await readFilesAsBase64(document.getElementById('honyomiAudio').files),
-          keisanType: document.getElementById('keisanType').value,
-          keisanNote: document.getElementById('keisanNote').value.trim(),
-          keisanAudio: await readFilesAsBase64(document.getElementById('keisanAudio').files),
-          kakitori: await readFilesAsBase64(document.getElementById('kakitori').files),
-          other: await readFilesAsBase64(otherFiles)
-        };
-
-        const res = await callApi('submitHomework', payload);
-        btn.disabled = false;
-        if (res.status === 'success') {
-          statusEl.className = 'status-box success';
-          statusEl.textContent = 'ていしゅつ できたよ！おつかれさま！';
-          ['keikakucho','honyomiTitle','honyomiAudio','keisanType','keisanNote','keisanAudio','kakitori','other']
-            .forEach(id => document.getElementById(id).value = '');
-        } else {
-          statusEl.className = 'status-box error';
-          statusEl.textContent = 'エラー：' + res.message;
-        }
-      } catch (e) {
-        btn.disabled = false;
-        statusEl.className = 'status-box error';
-        statusEl.textContent = 'そうしんエラー：' + e.message;
-      }
-    }
-
-    async function handleHolidaySubmit() {
-      const statusEl = document.getElementById('submitStatus');
-      const btn = document.getElementById('submitHolidayBtn');
+    async function handleCustomSubmit(taskId) {
+      const task = appState.activeTasks.find(t => t.id === taskId);
+      if (!task) return;
+      const fields = (task.config && Array.isArray(task.config.fields)) ? task.config.fields : [];
+      const btn = document.getElementById('btn_' + taskId);
+      const statusEl = document.getElementById('status_' + taskId);
 
       btn.disabled = true;
       statusEl.className = 'status-box loading';
@@ -731,25 +817,37 @@
 
       try {
         const items = [];
-        for (let i = 0; i < appState.holidayTasks.length; i++) {
-          const t = appState.holidayTasks[i];
-          const el = document.getElementById('htask_' + i);
-          if (t.type === 'テキスト') {
-            items.push({ name: t.name, type: t.type, text: el.value.trim() });
+        let hasAnyInput = false;
+        for (let i = 0; i < fields.length; i++) {
+          const f = fields[i];
+          const el = document.getElementById(`field_${taskId}_${i}`);
+          if (f.type === '画像' || f.type === '音声') {
+            const files = await readFilesAsBase64(el.files);
+            if (files.length > 0) hasAnyInput = true;
+            items.push({ name: f.name, type: f.type, files });
           } else {
-            items.push({ name: t.name, type: t.type, files: await readFilesAsBase64(el.files) });
+            const val = el.value.trim();
+            if (val) hasAnyInput = true;
+            items.push({ name: f.name, type: f.type, text: val });
           }
         }
 
-        const res = await callApi('submitHolidayHomework', {
-          holidayName: appState.activeHoliday.name,
-          items
-        });
+        if (!hasAnyInput) {
+          btn.disabled = false;
+          statusEl.className = 'status-box error';
+          statusEl.textContent = 'なにか 1つ いじょう にゅうりょく してね。';
+          return;
+        }
+
+        const res = await callApi('submitTask', { taskId, items });
         btn.disabled = false;
         if (res.status === 'success') {
           statusEl.className = 'status-box success';
           statusEl.textContent = 'ていしゅつ できたよ！おつかれさま！';
-          appState.holidayTasks.forEach((_, i) => document.getElementById('htask_' + i).value = '');
+          fields.forEach((_, i) => {
+            const el = document.getElementById(`field_${taskId}_${i}`);
+            if (el) el.value = '';
+          });
         } else {
           statusEl.className = 'status-box error';
           statusEl.textContent = 'エラー：' + res.message;
@@ -761,13 +859,57 @@
       }
     }
 
+    async function handleDrillSubmit(taskId, pageNumber) {
+      const fileEl = document.getElementById('drill_file_' + taskId);
+      const btn = document.getElementById('btn_' + taskId);
+      const statusEl = document.getElementById('status_' + taskId);
+
+      if (!fileEl || fileEl.files.length === 0) {
+        statusEl.className = 'status-box error';
+        statusEl.textContent = 'しゃしん を えらんでから おしてね。';
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.className = 'status-box loading';
+      statusEl.textContent = `P${pageNumber} を そうしんちゅう... そのまま まってね`;
+
+      try {
+        const files = await readFilesAsBase64(fileEl.files);
+        const res = await callApi('submitTask', {
+          taskId,
+          pageNumber,
+          items: [{ name: `P${pageNumber}`, type: '画像', files }]
+        });
+        btn.disabled = false;
+        if (res.status === 'success') {
+          appState.drillProgress = res.drillProgress || appState.drillProgress;
+          selectedDrillPages[taskId] = null;
+          renderSubmitTasks();
+          const newStatus = document.getElementById('status_' + taskId);
+          if (newStatus) {
+            newStatus.className = 'status-box success';
+            newStatus.textContent = `P${pageNumber} を ていしゅつ できたよ！おつかれさま！`;
+          }
+        } else {
+          statusEl.className = 'status-box error';
+          statusEl.textContent = 'エラー：' + res.message;
+        }
+      } catch (e) {
+        btn.disabled = false;
+        statusEl.className = 'status-box error';
+        statusEl.textContent = 'そうしんエラー：' + e.message;
+      }
+    }
+
+    // ==================== 履歴タブ ====================
     async function loadHistory() {
       document.getElementById('historyLoading').classList.remove('hidden');
       document.getElementById('historyContent').innerHTML = '';
       try {
         const data = await callApi('getSubmissionHistory');
         if (data.status === 'error') throw new Error(data.message);
-        renderHistory(data);
+        renderHistory(data.records || []);
       } catch (err) {
         document.getElementById('historyLoading').classList.add('hidden');
         document.getElementById('historyContent').innerHTML = '<div class="status-box error">履歴の取得に失敗：' + escapeHtml(err.message) + '</div>';
@@ -781,60 +923,39 @@
       ).join(' / ');
     }
 
-    function renderHistory(data) {
+    function renderHistory(records) {
       document.getElementById('historyLoading').classList.add('hidden');
-      let html = '';
-
-      if (data.holiday && data.holiday.length > 0) {
-        html += '<div class="section-title">長期休みの宿題</div>';
-        data.holiday.forEach(item => {
-          const rows = item.items.map(sub => {
-            const val = sub.type === 'テキスト' ? escapeHtml(sub.value) : formatLinks(sub.value);
-            return val ? `<div class="card-row"><strong>${escapeHtml(sub.name)}：</strong>${val}</div>` : '';
-          }).join('');
-          html += `
-            <div class="card">
-              <div class="card-header">
-                <span>${escapeHtml(item.name)}（${escapeHtml(item.holidayName)}）</span>
-                <span>${escapeHtml(item.timestamp)}</span>
-              </div>
-              ${rows}
-              ${item.folderUrl ? `<div class="card-row"><a href="${escapeHtml(item.folderUrl)}" target="_blank">📁 フォルダをひらく</a></div>` : ''}
-            </div>
-          `;
-        });
+      if (!records.length) {
+        document.getElementById('historyContent').innerHTML = '<div class="hint" style="text-align:center;">ていしゅつ りれきは まだありません。</div>';
+        return;
       }
-
-      html += '<div class="section-title" style="margin-top:16px;">いつもの宿題</div>';
-      if (!data.normal || data.normal.length === 0) {
-        html += '<div class="hint">ていしゅつ りれきは まだありません。</div>';
-      } else {
-        data.normal.forEach(item => {
-          html += `
-            <div class="card">
-              <div class="card-header">
-                <span>${escapeHtml(item.name)}</span>
-                <span>${escapeHtml(item.timestamp)}</span>
-              </div>
-              ${item.keikakucho ? `<div class="card-row"><strong>計画帳：</strong>${formatLinks(item.keikakucho)}</div>` : ''}
-              ${item.honyomiTitle || item.honyomiAudio ? `<div class="card-row"><strong>本読み：</strong>${escapeHtml(item.honyomiTitle)} ${formatLinks(item.honyomiAudio)}</div>` : ''}
-              ${item.keisanType || item.keisanNote || item.keisanAudio ? `<div class="card-row"><strong>計算カード：</strong>${escapeHtml(item.keisanType)} ${escapeHtml(item.keisanNote)} ${formatLinks(item.keisanAudio)}</div>` : ''}
-              ${item.kakitori ? `<div class="card-row"><strong>書き取り：</strong>${formatLinks(item.kakitori)}</div>` : ''}
-              ${item.other ? `<div class="card-row"><strong>その他：</strong>${formatLinks(item.other)}</div>` : ''}
-              ${item.folderUrl ? `<div class="card-row"><a href="${escapeHtml(item.folderUrl)}" target="_blank">📁 フォルダをひらく</a></div>` : ''}
+      document.getElementById('historyContent').innerHTML = records.map(item => {
+        const pageBadge = item.pageNumber ? `<span class="badge purple">P${escapeHtml(item.pageNumber)}</span>` : '';
+        const catBadge = `<span class="badge ${item.category === '日別' ? 'child' : 'warn'}">${escapeHtml(item.category)}</span>`;
+        const rows = (item.items || []).map(sub => {
+          const val = (sub.type === '画像' || sub.type === '音声') ? formatLinks(sub.value) : escapeHtml(sub.value);
+          return val ? `<div class="card-row"><strong>${escapeHtml(sub.name)}：</strong>${val}</div>` : '';
+        }).join('');
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span>${escapeHtml(item.name)} / ${escapeHtml(item.taskName)} ${pageBadge} ${catBadge}</span>
+              <span style="font-size:12px; color:#666;">${escapeHtml(item.timestamp)}</span>
             </div>
-          `;
-        });
-      }
-      document.getElementById('historyContent').innerHTML = html;
+            ${rows}
+            ${item.folderUrl ? `<div class="card-row"><a href="${escapeHtml(item.folderUrl)}" target="_blank">📁 フォルダをひらく</a></div>` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
-    // ==================== 管理機能 ====================
+    // ==================== 管理タブ ====================
     async function loadAdminData() {
       try {
         const data = await callApi('getAdminData');
         if (data.status === 'error') throw new Error(data.message);
         renderAdminData(data);
+        if (!document.getElementById('editTaskId').value) resetTaskForm();
       } catch (err) {
         alert('管理データの取得に失敗しました：' + err.message);
       }
@@ -843,6 +964,32 @@
     function renderAdminData(data) {
       adminData = data;
 
+      // 宿題マスタ一覧
+      document.getElementById('adminTaskList').innerHTML = data.tasks.length ? data.tasks.map(t => {
+        const period = t.endDate ? `${t.startDate} ～ ${t.endDate}` : `${t.startDate} ～（終了日なし）`;
+        const detail = t.inputType === 'ドリル'
+          ? `P${t.config.startPage || 1} ～ P${t.config.endPage || 10}`
+          : ((t.config.fields || []).map(f => `${f.name}[${f.type}]`).join(' / ') || '項目なし');
+        return `
+          <div class="admin-list-item">
+            <div>
+              <strong>${escapeHtml(t.name)}</strong>
+              <span class="badge ${t.category === '日別' ? 'child' : 'warn'}">${escapeHtml(t.category)}</span>
+              <span class="badge ${t.inputType === 'ドリル' ? 'purple' : ''}">${escapeHtml(t.inputType)}</span>
+              <span class="badge ${t.enabled ? 'child' : 'gray'}">${t.enabled ? '有効' : '無効'}</span>
+              <div class="hint">期間：${escapeHtml(period)}</div>
+              <div class="hint">内容：${escapeHtml(detail)}</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-sm" onclick="editTask('${t.id}')">編集</button>
+              <button type="button" class="btn-sm btn-secondary" onclick="handleToggleTask('${t.id}')">切替</button>
+              <button type="button" class="btn-sm btn-danger" onclick="handleDeleteTask('${t.id}')">削除</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="hint">登録されている宿題はありません。下のフォームから追加してください。</div>';
+
+      // アカウント一覧
       document.getElementById('adminAccountList').innerHTML = data.accounts.map(a => `
         <div class="admin-list-item">
           <div>
@@ -856,46 +1003,135 @@
           </div>
         </div>
       `).join('');
+    }
 
-      document.getElementById('adminHolidayList').innerHTML = data.holidays.length ? data.holidays.map(h => `
-        <div class="admin-list-item">
-          <div><strong>${escapeHtml(h.name)}</strong><br><span class="hint">${escapeHtml(h.startDate)} ～ ${escapeHtml(h.endDate)}</span></div>
-          <button type="button" class="btn-sm btn-danger" onclick="delHoliday('${escapeHtml(h.id)}')">削除</button>
-        </div>
-      `).join('') : '<div class="hint">登録されている期間はありません</div>';
+    function toggleTaskConfigArea() {
+      const type = document.getElementById('taskInputType').value;
+      document.getElementById('customConfigArea').classList.toggle('hidden', type !== 'カスタム');
+      document.getElementById('drillConfigArea').classList.toggle('hidden', type !== 'ドリル');
+    }
 
-      const sel = document.getElementById('taskHolidaySelect');
-      const prevVal = sel.value;
-      if (data.holidays.length === 0) {
-        sel.innerHTML = '<option value="">-- 先に上の「2. 長期休みの期間設定」で期間を追加してください --</option>';
-        document.getElementById('adminTaskArea').classList.add('hidden');
+    function addFieldRow(name = '', type = '画像', optionsStr = '') {
+      const list = document.getElementById('customFieldsList');
+      const div = document.createElement('div');
+      div.className = 'field-builder-row';
+      div.innerHTML = `
+        <input type="text" class="fb-name" placeholder="項目名（例：タイトル、写真）" value="${escapeHtml(name)}">
+        <select class="fb-type" onchange="this.nextElementSibling.classList.toggle('hidden', this.value !== '選択肢')">
+          <option value="テキスト" ${type === 'テキスト' ? 'selected' : ''}>テキスト</option>
+          <option value="複数行テキスト" ${type === '複数行テキスト' ? 'selected' : ''}>複数行テキスト</option>
+          <option value="選択肢" ${type === '選択肢' ? 'selected' : ''}>選択肢</option>
+          <option value="画像" ${type === '画像' ? 'selected' : ''}>画像</option>
+          <option value="音声" ${type === '音声' ? 'selected' : ''}>音声</option>
+        </select>
+        <input type="text" class="fb-options ${type === '選択肢' ? '' : 'hidden'}" placeholder="選択肢をカンマ区切り（例：足し算,引き算）" value="${escapeHtml(optionsStr)}">
+        <button type="button" class="btn-sm btn-danger" style="flex:0;" onclick="this.parentElement.remove()">×</button>
+      `;
+      list.appendChild(div);
+    }
+
+    function resetTaskForm() {
+      document.getElementById('editTaskId').value = '';
+      document.getElementById('taskFormTitle').textContent = '＋ 新しい宿題を追加';
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskCategory').value = '日別';
+      document.getElementById('taskInputType').value = 'カスタム';
+      document.getElementById('taskStartDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('taskEndDate').value = '';
+      document.getElementById('drillStartPage').value = '1';
+      document.getElementById('drillEndPage').value = '10';
+      document.getElementById('customFieldsList').innerHTML = '';
+      addFieldRow('写真', '画像');
+      document.getElementById('cancelEditTaskBtn').classList.add('hidden');
+      toggleTaskConfigArea();
+    }
+
+    function editTask(id) {
+      const t = adminData.tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('editTaskId').value = t.id;
+      document.getElementById('taskFormTitle').textContent = `✎ 「${t.name}」を編集`;
+      document.getElementById('taskName').value = t.name;
+      document.getElementById('taskCategory').value = t.category;
+      document.getElementById('taskInputType').value = t.inputType;
+      document.getElementById('taskStartDate').value = t.startDate || '';
+      document.getElementById('taskEndDate').value = t.endDate || '';
+      toggleTaskConfigArea();
+
+      if (t.inputType === 'ドリル') {
+        document.getElementById('drillStartPage').value = (t.config && t.config.startPage) || 1;
+        document.getElementById('drillEndPage').value = (t.config && t.config.endPage) || 10;
       } else {
-        sel.innerHTML = data.holidays.map(h =>
-          `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}（${escapeHtml(h.startDate)} ～ ${escapeHtml(h.endDate)}）</option>`
-        ).join('');
-        if (data.holidays.some(h => h.id === prevVal)) sel.value = prevVal;
-        document.getElementById('adminTaskArea').classList.remove('hidden');
-        renderAdminTasks();
+        document.getElementById('customFieldsList').innerHTML = '';
+        const fields = (t.config && t.config.fields) || [];
+        if (fields.length === 0) {
+          addFieldRow('', '画像');
+        } else {
+          fields.forEach(f => addFieldRow(f.name, f.type, (f.options || []).join(',')));
+        }
+      }
+      document.getElementById('cancelEditTaskBtn').classList.remove('hidden');
+      document.getElementById('taskFormTitle').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function handleSaveTask() {
+      const id = document.getElementById('editTaskId').value || undefined;
+      const name = document.getElementById('taskName').value.trim();
+      const category = document.getElementById('taskCategory').value;
+      const inputType = document.getElementById('taskInputType').value;
+      const startDate = document.getElementById('taskStartDate').value;
+      const endDate = document.getElementById('taskEndDate').value;
+
+      if (!name) return alert('宿題名を入力してください。');
+      if (!startDate) return alert('開始日を入力してください。');
+      if (endDate && endDate < startDate) return alert('終了日は開始日以降にしてください。');
+
+      let config = {};
+      if (inputType === 'ドリル') {
+        const startPage = Number(document.getElementById('drillStartPage').value);
+        const endPage = Number(document.getElementById('drillEndPage').value);
+        if (!startPage || !endPage || endPage < startPage) {
+          return alert('開始ページ・終了ページを正しく入力してください。');
+        }
+        config = { startPage, endPage };
+      } else {
+        const rows = document.querySelectorAll('#customFieldsList .field-builder-row');
+        const fields = [];
+        rows.forEach(r => {
+          const fname = r.querySelector('.fb-name').value.trim();
+          const ftype = r.querySelector('.fb-type').value;
+          const fopts = r.querySelector('.fb-options').value.split(',').map(s => s.trim()).filter(Boolean);
+          if (fname) {
+            fields.push(ftype === '選択肢' ? { name: fname, type: ftype, options: fopts } : { name: fname, type: ftype });
+          }
+        });
+        if (fields.length === 0) return alert('項目を1つ以上入力してください。');
+        config = { fields };
+      }
+
+      const btn = document.getElementById('saveTaskBtn');
+      btn.disabled = true;
+      try {
+        const data = await callApi('saveTask', { id, name, category, inputType, startDate, endDate, config });
+        btn.disabled = false;
+        renderAdminData(data);
+        resetTaskForm();
+        alert('宿題を保存しました！');
+      } catch (err) {
+        btn.disabled = false;
+        alert('保存エラー：' + err.message);
       }
     }
 
-    function renderAdminTasks() {
-      if (!adminData) return;
-      const selectedHolidayId = document.getElementById('taskHolidaySelect').value;
-      const filtered = adminData.tasks.filter(t => t.holidayId === selectedHolidayId);
+    async function handleToggleTask(id) {
+      const data = await callApi('toggleTask', { id });
+      renderAdminData(data);
+    }
 
-      document.getElementById('adminTaskList').innerHTML = filtered.length ? filtered.map(t => `
-        <div class="admin-list-item">
-          <div>
-            <strong>${escapeHtml(t.name)}</strong> [${escapeHtml(t.type)}]
-            <span class="badge ${t.enabled ? 'child' : ''}" style="${t.enabled ? '' : 'background:#999'}">${t.enabled ? '有効' : '無効'}</span>
-          </div>
-          <div>
-            <button type="button" class="btn-sm btn-secondary" onclick="togTask('${escapeHtml(t.id)}')">切替</button>
-            <button type="button" class="btn-sm btn-danger" onclick="delTask('${escapeHtml(t.id)}')">削除</button>
-          </div>
-        </div>
-      `).join('') : '<div class="hint">この期間に登録されている宿題はありません</div>';
+    async function handleDeleteTask(id) {
+      if (!confirm('この宿題を削除しますか？')) return;
+      const data = await callApi('deleteTask', { id });
+      renderAdminData(data);
     }
 
     async function addAccount() {
@@ -916,7 +1152,7 @@
       if (!newPw) return;
       const data = await callApi('resetAccountPassword', { email, newPassword: newPw });
       renderAdminData(data);
-      alert(`${name} さんのパスワードを「${newPw}」にリセットしました。\n次回ログイン時に新しいパスワードへの変更が求められます。`);
+      alert(`${name} さんのパスワードを「${newPw}」にリセットしました。`);
     }
 
     async function delAccount(email) {
@@ -925,51 +1161,12 @@
       renderAdminData(data);
     }
 
-    async function addHoliday() {
-      const name = document.getElementById('holName').value.trim();
-      const startDate = document.getElementById('holStart').value;
-      const endDate = document.getElementById('holEnd').value;
-      if (!name || !startDate || !endDate) return alert('期間名・開始日・終了日を入力してください。');
-      const data = await callApi('saveHolidayPeriod', { name, startDate, endDate });
-      document.getElementById('holName').value = '';
-      document.getElementById('holStart').value = '';
-      document.getElementById('holEnd').value = '';
-      renderAdminData(data);
-    }
-
-    async function delHoliday(id) {
-      if (!confirm('この期間と、紐づく宿題を削除しますか？')) return;
-      const data = await callApi('deleteHolidayPeriod', { id });
-      renderAdminData(data);
-    }
-
-    async function addTask() {
-      const holidayId = document.getElementById('taskHolidaySelect').value;
-      const name = document.getElementById('taskName').value.trim();
-      const type = document.getElementById('taskType').value;
-      if (!holidayId) return alert('対象の期間を選択してください。');
-      if (!name) return alert('宿題名を入力してください。');
-      const data = await callApi('saveHolidayTask', { name, type, holidayId });
-      document.getElementById('taskName').value = '';
-      renderAdminData(data);
-    }
-
-    async function togTask(id) {
-      const data = await callApi('toggleHolidayTask', { id });
-      renderAdminData(data);
-    }
-
-    async function delTask(id) {
-      if (!confirm('この宿題を削除しますか？')) return;
-      const data = await callApi('deleteHolidayTask', { id });
-      renderAdminData(data);
-    }
-
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
     }
+
     // PWA用 Service Worker の登録
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
